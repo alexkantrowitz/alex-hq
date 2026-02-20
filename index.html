@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --navy: #1a2332;
+    --navy-light: #243044;
+    --navy-mid: #2c3e56;
+    --slate: #3d5068;
+    --steel: #8899aa;
+    --silver: #b8c5d1;
+    --cloud: #e8ecf1;
+    --white: #f7f8fa;
+    --pure-white: #ffffff;
+    --accent: #c9953c;
+    --accent-light: #e0b05e;
+    --accent-dim: #a07a2e;
+    --blue: #4a90d9;
+    --blue-hover: #3a7bc8;
+    --red: #c0392b;
+    --green: #27ae60;
+    --green-light: #2ecc71;
+    --radius: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--white);
+    color: var(--navy);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+}
+
+/* ---- Header ---- */
+.header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: var(--pure-white);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.header-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.header-text h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.header-text .subtitle {
+    font-size: 12px; font-weight: 400; color: var(--silver);
+    letter-spacing: 1px; text-transform: uppercase; margin-top: 2px;
+}
+
+/* ---- Tabs ---- */
+.tabs {
+    display: flex; background: var(--pure-white);
+    border-bottom: 1px solid var(--cloud); padding: 0 32px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.tab {
+    padding: 14px 28px; cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--steel); border-bottom: 2px solid transparent;
+    transition: all 0.25s ease; letter-spacing: 0.3px; text-transform: uppercase;
+    user-select: none;
+}
+.tab:hover { color: var(--navy); }
+.tab.active { color: var(--navy); border-bottom-color: var(--accent); }
+
+.content { padding: 24px 32px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ---- Dashboard Cards ---- */
+.dash-section-title {
+    font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+}
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+.tool-card {
+    background: var(--pure-white);
+    border: 1px solid var(--cloud);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    position: relative;
+    overflow: hidden;
+}
+.tool-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+.tool-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.tool-card.gold::before { background: var(--accent); }
+.tool-card.blue::before { background: var(--blue); }
+.tool-card.green::before { background: var(--green); }
+.tool-card.red::before { background: var(--red); }
+.tool-card-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 14px;
+}
+.tool-card-icon.gold { background: #fef5e7; color: var(--accent-dim); }
+.tool-card-icon.blue { background: #e8f0fe; color: #2a6bc5; }
+.tool-card-icon.green { background: #e8f8ef; color: #1a8a4a; }
+.tool-card-icon.red { background: #fde8e6; color: var(--red); }
+.tool-card-title {
+    font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px;
+}
+.tool-card-desc {
+    font-size: 13px; color: var(--steel); line-height: 1.5; margin-bottom: 14px;
+}
+.tool-card-link {
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+.tool-card:hover .tool-card-link { color: var(--accent-dim); }
+
+/* ---- Apartment Finder ---- */
+.apt-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.apt-title { font-size: 18px; font-weight: 700; color: var(--navy); }
+.apt-criteria {
+    display: flex; gap: 8px; flex-wrap: wrap;
+}
+.apt-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+    background: var(--cloud); color: var(--slate);
+}
+.apt-pill.accent { background: #fef5e7; color: var(--accent-dim); }
+.apt-meta {
+    font-size: 12px; color: var(--steel); margin-bottom: 16px;
+}
+.apt-count {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    background: #e8f8ef; color: var(--green);
+}
+.apt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+}
+.apt-card {
+    background: var(--pure-white);
+    border: 1px solid var(--cloud);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-left: 4px solid var(--cloud);
+}
+.apt-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+.apt-card.new { border-left-color: var(--green); }
+.apt-card.recent { border-left-color: var(--accent); }
+.apt-card-price {
+    font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 4px;
+}
+.apt-card-price span {
+    font-size: 13px; font-weight: 400; color: var(--steel);
+}
+.apt-card-address {
+    font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 8px;
+}
+.apt-card-details {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.apt-detail {
+    font-size: 12px; color: var(--steel);
+    display: flex; align-items: center; gap: 4px;
+}
+.apt-detail strong { color: var(--navy); font-weight: 600; }
+.apt-card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cloud);
+}
+.apt-badge {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 3px 8px; border-radius: 4px;
+}
+.apt-badge.new-listing { background: #e8f8ef; color: var(--green); }
+.apt-badge.days { background: var(--cloud); color: var(--slate); }
+.apt-card-link {
+    font-size: 11px; font-weight: 600; color: var(--blue);
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.apt-card-link:hover { color: var(--blue-hover); text-decoration: underline; }
+.apt-neighborhood {
+    font-size: 11px; color: var(--steel); font-weight: 500;
+    margin-bottom: 4px;
+}
+
+/* ---- Loading / Error ---- */
+.loading-state {
+    text-align: center; padding: 60px 20px; color: var(--steel);
+}
+.spinner {
+    width: 32px; height: 32px; border: 3px solid var(--cloud);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-state {
+    text-align: center; padding: 40px 20px; color: var(--red);
+    background: #fde8e6; border-radius: var(--radius); font-size: 14px;
+}
+.btn {
+    padding: 9px 18px; border: none; border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif;
+    letter-spacing: 0.3px; text-transform: uppercase;
+    transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--navy); color: var(--pure-white); }
+.btn-primary:hover { background: var(--navy-light); }
+.btn-accent { background: var(--accent); color: var(--pure-white); }
+.btn-accent:hover { background: var(--accent-dim); }
+
+/* ---- Footer ---- */
+.footer {
+    text-align: center; padding: 24px 32px;
+    font-size: 11px; color: var(--silver); letter-spacing: 0.3px;
+    border-top: 1px solid var(--cloud); margin-top: 40px;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .content { padding: 20px 16px; }
+    .tabs { padding: 0 16px; overflow-x: auto; }
+    .tab { padding: 12px 16px; font-size: 12px; white-space: nowrap; }
+    .header { padding: 16px; gap: 12px; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .apt-grid { grid-template-columns: 1fr; }
+    .apt-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-icon">A</div>
+    <div class="header-text">
+        <h1>Alex HQ</h1>
+        <div class="subtitle">Personal Command Center</div>
+    </div>
+</div>
+
+<div class="tabs">
+    <div class="tab active" data-tab="dashboard">Dashboard</div>
+    <div class="tab" data-tab="apartments">Apartment Finder</div>
+</div>
+
+<div class="content">
+
+    <!-- ======== Dashboard Tab ======== -->
+    <div id="dashboard" class="tab-content active">
+        <div class="dash-section-title">Tools & Projects</div>
+        <div class="dash-grid">
+            <a href="https://alexkantrowitz.github.io/big-tech-video-tracker/" target="_blank" class="tool-card gold">
+                <div class="tool-card-icon gold">&#128202;</div>
+                <div class="tool-card-title">Video Tracker</div>
+                <div class="tool-card-desc">Track monthly video production, performance analytics, thumbnail CTR rankings, and AI-powered insights for the Big Technology YouTube channel.</div>
+                <div class="tool-card-link">Open &rarr;</div>
+            </a>
+            <a href="https://alexkantrowitz.github.io/inflection-point/" target="_blank" class="tool-card blue">
+                <div class="tool-card-icon blue">&#127918;</div>
+                <div class="tool-card-title">Inflection Point</div>
+                <div class="tool-card-desc">Interactive history game exploring key moments in technology. Test your knowledge of the pivotal decisions that shaped the tech industry.</div>
+                <div class="tool-card-link">Play &rarr;</div>
+            </a>
+            <a href="https://news-briefs-rewriter.alex-kantrowitz.workers.dev/" target="_blank" class="tool-card green">
+                <div class="tool-card-icon green">&#9889;</div>
+                <div class="tool-card-title">News Briefs Worker</div>
+                <div class="tool-card-desc">Cloudflare Worker powering AI headline rewriting, YouTube Analytics proxying, and email settings storage for the Big Technology ecosystem.</div>
+                <div class="tool-card-link">Open &rarr;</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ======== Apartment Finder Tab ======== -->
+    <div id="apartments" class="tab-content">
+        <div class="apt-header">
+            <div>
+                <div class="apt-title">Brooklyn Apartment Finder</div>
+                <div style="margin-top: 6px;">
+                    <span class="apt-pill accent">$3,000 - $5,000/mo</span>
+                    <span class="apt-pill">2+ Bedrooms</span>
+                    <span class="apt-pill">Prospect Heights</span>
+                    <span class="apt-pill">Park Slope</span>
+                    <span class="apt-pill">Brooklyn Heights</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="fetchApartments(true)">Refresh</button>
+        </div>
+        <div id="aptContainer">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                Searching for apartments...
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">Alex HQ &middot; Built by Alex Kantrowitz</div>
+
+<script>
+// ---- Tab Switching ----
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+
+        // Auto-fetch apartments when switching to that tab
+        if (tab.dataset.tab === 'apartments') {
+            fetchApartments();
+        }
+    });
+});
+
+// ---- Apartment Finder ----
+const WORKER_URL = 'https://news-briefs-rewriter.alex-kantrowitz.workers.dev';
+const APT_CACHE_KEY = 'alexhq_apt_cache';
+const APT_CACHE_TTL = 6 * 3600000; // 6 hours client-side (server caches for 72 hrs)
+
+// Zip code to neighborhood mapping
+const ZIP_TO_HOOD = {
+    '11238': 'Prospect Heights',
+    '11215': 'Park Slope',
+    '11217': 'Park Slope',
+    '11201': 'Brooklyn Heights',
+};
+
+function getAptCache() {
+    try {
+        const raw = localStorage.getItem(APT_CACHE_KEY);
+        if (!raw) return null;
+        const cached = JSON.parse(raw);
+        if (Date.now() - cached.timestamp > APT_CACHE_TTL) return null;
+        return cached;
+    } catch { return null; }
+}
+
+function setAptCache(data) {
+    localStorage.setItem(APT_CACHE_KEY, JSON.stringify({
+        timestamp: Date.now(),
+        listings: data.listings || [],
+        fromCache: data.fromCache,
+    }));
+}
+
+function formatPrice(price) {
+    if (!price) return 'N/A';
+    return '$' + price.toLocaleString();
+}
+
+function getNeighborhood(listing) {
+    if (listing.zipCode && ZIP_TO_HOOD[listing.zipCode]) {
+        return ZIP_TO_HOOD[listing.zipCode];
+    }
+    // Try to parse from address
+    const addr = (listing.formattedAddress || listing.addressLine1 || '').toLowerCase();
+    if (addr.includes('prospect heights')) return 'Prospect Heights';
+    if (addr.includes('park slope')) return 'Park Slope';
+    if (addr.includes('crown heights')) return 'Crown Heights';
+    if (addr.includes('brooklyn heights')) return 'Brooklyn Heights';
+    return listing.city || 'Brooklyn';
+}
+
+function getDaysAgo(dateStr) {
+    if (!dateStr) return null;
+    const d = new Date(dateStr);
+    const now = new Date();
+    return Math.floor((now - d) / (1000 * 60 * 60 * 24));
+}
+
+function renderApartments(listings, meta) {
+    const container = document.getElementById('aptContainer');
+
+    if (!listings || listings.length === 0) {
+        container.innerHTML = `
+            <div class="loading-state">
+                <div style="font-size: 36px; margin-bottom: 12px;">&#128269;</div>
+                <div style="font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 6px;">No listings found</div>
+                <div>No apartments match your current criteria. Try adjusting your filters or check back later.</div>
+            </div>`;
+        return;
+    }
+
+    const cacheAge = meta?.timestamp
+        ? Math.round((Date.now() - meta.timestamp) / 60000)
+        : 0;
+    const updatedText = cacheAge < 1 ? 'Updated just now' : `Updated ${cacheAge} min ago`;
+
+    let html = `
+        <div class="apt-meta">
+            <span class="apt-count">&#127968; ${listings.length} listing${listings.length !== 1 ? 's' : ''} found</span>
+            &nbsp;&middot;&nbsp; ${updatedText}
+            ${meta?.fromCache ? ' &middot; <span style="color:var(--steel)">cached</span>' : ''}
+        </div>
+        <div class="apt-grid">`;
+
+    listings.forEach(listing => {
+        const price = listing.price || listing.rent;
+        const beds = listing.bedrooms;
+        const baths = listing.bathrooms;
+        const sqft = listing.squareFootage;
+        const address = listing.formattedAddress || listing.addressLine1 || 'Address unavailable';
+        const hood = getNeighborhood(listing);
+        const daysOnMarket = listing.daysOnMarket || getDaysAgo(listing.listedDate);
+        const isNew = daysOnMarket != null && daysOnMarket <= 3;
+        const isRecent = daysOnMarket != null && daysOnMarket <= 7 && !isNew;
+
+        // Build a search URL for the listing
+        const searchAddr = encodeURIComponent(address);
+        const streetEasyUrl = `https://streeteasy.com/for-rent/nyc?utf8=%E2%9C%93&search=${searchAddr}`;
+
+        html += `
+            <div class="apt-card ${isNew ? 'new' : isRecent ? 'recent' : ''}">
+                <div class="apt-neighborhood">${hood}</div>
+                <div class="apt-card-price">${formatPrice(price)} <span>/month</span></div>
+                <div class="apt-card-address">${escHtml(address)}</div>
+                <div class="apt-card-details">
+                    ${beds != null ? `<div class="apt-detail"><strong>${beds}</strong> bed${beds !== 1 ? 's' : ''}</div>` : ''}
+                    ${baths != null ? `<div class="apt-detail"><strong>${baths}</strong> bath${baths !== 1 ? 's' : ''}</div>` : ''}
+                    ${sqft ? `<div class="apt-detail"><strong>${sqft.toLocaleString()}</strong> sqft</div>` : ''}
+                    ${listing.propertyType ? `<div class="apt-detail">${listing.propertyType}</div>` : ''}
+                </div>
+                <div class="apt-card-footer">
+                    <div>
+                        ${isNew ? '<span class="apt-badge new-listing">New</span>' : ''}
+                        ${daysOnMarket != null ? `<span class="apt-badge days">${daysOnMarket}d on market</span>` : ''}
+                    </div>
+                    <a href="${streetEasyUrl}" target="_blank" class="apt-card-link">View on StreetEasy &rarr;</a>
+                </div>
+            </div>`;
+    });
+
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+let aptFetching = false;
+async function fetchApartments(forceRefresh) {
+    if (aptFetching) return;
+
+    // Check cache first (unless forced)
+    if (!forceRefresh) {
+        const cached = getAptCache();
+        if (cached) {
+            renderApartments(cached.listings, cached);
+            return;
+        }
+    }
+
+    aptFetching = true;
+    const container = document.getElementById('aptContainer');
+    container.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner"></div>
+            Searching for apartments...
+        </div>`;
+
+    try {
+        const resp = await fetch(WORKER_URL + '/apartments');
+        if (!resp.ok) throw new Error('Fetch failed: ' + resp.status);
+        const data = await resp.json();
+        if (data.error) throw new Error(data.error);
+
+        setAptCache(data);
+        renderApartments(data.listings, { timestamp: Date.now(), fromCache: false });
+    } catch (err) {
+        console.error('[AptFinder]', err);
+        // Try to show cached data even if stale
+        const stale = getAptCache();
+        if (stale) {
+            renderApartments(stale.listings, stale);
+        } else {
+            container.innerHTML = `
+                <div class="error-state">
+                    <div style="font-size: 24px; margin-bottom: 8px;">&#10060;</div>
+                    <strong>Failed to load apartments</strong><br>
+                    ${escHtml(err.message)}<br><br>
+                    <button class="btn btn-primary" onclick="fetchApartments(true)">Retry</button>
+                </div>`;
+        }
+    } finally {
+        aptFetching = false;
+    }
+}
+</script>
+
+</body>
+</html>
