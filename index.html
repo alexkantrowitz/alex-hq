@@ -158,7 +158,25 @@ body {
 .apt-pill.accent { background: #fef5e7; color: var(--accent-dim); }
 .apt-meta {
     font-size: 12px; color: var(--steel); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
 }
+.apt-sort {
+    display: flex; align-items: center; gap: 6px;
+}
+.apt-sort label {
+    font-size: 11px; font-weight: 600; color: var(--slate);
+    text-transform: uppercase; letter-spacing: 0.3px;
+}
+.apt-sort select {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 10px; border-radius: 6px;
+    border: 1px solid var(--cloud); background: var(--pure-white);
+    color: var(--navy); cursor: pointer;
+    outline: none; transition: border-color 0.2s;
+}
+.apt-sort select:hover { border-color: var(--silver); }
+.apt-sort select:focus { border-color: var(--accent); }
 .apt-count {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 4px 12px; border-radius: 20px;
@@ -325,6 +343,27 @@ body {
             </div>
             <button class="btn btn-primary" onclick="fetchApartments(true)">Refresh</button>
         </div>
+        <div class="apt-controls" style="display:flex; align-items:center; gap:16px; margin-bottom:14px; flex-wrap:wrap;">
+            <div class="apt-sort">
+                <label for="aptSort">Sort by</label>
+                <select id="aptSort" onchange="applySortAndFilter()">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="neighborhood">Neighborhood</option>
+                </select>
+            </div>
+            <div class="apt-sort">
+                <label for="aptFilterHood">Neighborhood</label>
+                <select id="aptFilterHood" onchange="applySortAndFilter()">
+                    <option value="all">All Neighborhoods</option>
+                    <option value="Prospect Heights">Prospect Heights</option>
+                    <option value="Park Slope">Park Slope</option>
+                    <option value="Brooklyn Heights">Brooklyn Heights</option>
+                </select>
+            </div>
+        </div>
         <div id="aptContainer">
             <div class="loading-state">
                 <div class="spinner"></div>
@@ -366,6 +405,13 @@ const ZIP_TO_HOOD = {
     '11201': 'Brooklyn Heights',
 };
 
+// Brooklyn-only filter — valid boroughs/cities
+const BROOKLYN_KEYWORDS = ['brooklyn'];
+
+// Store current listings + meta for re-sorting without refetch
+let currentListings = [];
+let currentMeta = {};
+
 function getAptCache() {
     try {
         const raw = localStorage.getItem(APT_CACHE_KEY);
@@ -389,6 +435,26 @@ function formatPrice(price) {
     return '$' + price.toLocaleString();
 }
 
+function isBrooklyn(listing) {
+    const city = (listing.city || '').toLowerCase();
+    const county = (listing.county || '').toLowerCase();
+    const addr = (listing.formattedAddress || listing.addressLine1 || '').toLowerCase();
+    const zip = listing.zipCode || '';
+    // If zip is in our known Brooklyn zips, it's Brooklyn
+    if (ZIP_TO_HOOD[zip]) return true;
+    // Check city field
+    if (city === 'brooklyn' || city === 'brooklyn heights') return true;
+    // Check county (Kings = Brooklyn)
+    if (county.includes('kings')) return true;
+    // Check address string
+    if (addr.includes('brooklyn')) return true;
+    // Reject if it says New York / Manhattan
+    if (city === 'new york' || city === 'manhattan') return false;
+    if (addr.includes('new york') && !addr.includes('brooklyn')) return false;
+    // Default: include (benefit of the doubt for our zip codes)
+    return true;
+}
+
 function getNeighborhood(listing) {
     if (listing.zipCode && ZIP_TO_HOOD[listing.zipCode]) {
         return ZIP_TO_HOOD[listing.zipCode];
@@ -397,7 +463,6 @@ function getNeighborhood(listing) {
     const addr = (listing.formattedAddress || listing.addressLine1 || '').toLowerCase();
     if (addr.includes('prospect heights')) return 'Prospect Heights';
     if (addr.includes('park slope')) return 'Park Slope';
-    if (addr.includes('crown heights')) return 'Crown Heights';
     if (addr.includes('brooklyn heights')) return 'Brooklyn Heights';
     return listing.city || 'Brooklyn';
 }
@@ -481,6 +546,57 @@ function escHtml(str) {
     return div.innerHTML;
 }
 
+function applySortAndFilter() {
+    if (!currentListings.length) return;
+
+    const sortBy = document.getElementById('aptSort').value;
+    const filterHood = document.getElementById('aptFilterHood').value;
+
+    // Filter
+    let filtered = currentListings;
+    if (filterHood !== 'all') {
+        filtered = filtered.filter(l => getNeighborhood(l) === filterHood);
+    }
+
+    // Sort
+    filtered = [...filtered];
+    switch (sortBy) {
+        case 'newest':
+            filtered.sort((a, b) => {
+                const da = a.daysOnMarket ?? getDaysAgo(a.listedDate) ?? 9999;
+                const db = b.daysOnMarket ?? getDaysAgo(b.listedDate) ?? 9999;
+                return da - db;
+            });
+            break;
+        case 'oldest':
+            filtered.sort((a, b) => {
+                const da = a.daysOnMarket ?? getDaysAgo(a.listedDate) ?? 0;
+                const db = b.daysOnMarket ?? getDaysAgo(b.listedDate) ?? 0;
+                return db - da;
+            });
+            break;
+        case 'price-low':
+            filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
+            break;
+        case 'price-high':
+            filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+            break;
+        case 'neighborhood':
+            filtered.sort((a, b) => {
+                const ha = getNeighborhood(a);
+                const hb = getNeighborhood(b);
+                if (ha !== hb) return ha.localeCompare(hb);
+                // Within same neighborhood, sort newest first
+                const da = a.daysOnMarket ?? getDaysAgo(a.listedDate) ?? 9999;
+                const db = b.daysOnMarket ?? getDaysAgo(b.listedDate) ?? 9999;
+                return da - db;
+            });
+            break;
+    }
+
+    renderApartments(filtered, currentMeta);
+}
+
 let aptFetching = false;
 async function fetchApartments(forceRefresh) {
     if (aptFetching) return;
@@ -489,7 +605,10 @@ async function fetchApartments(forceRefresh) {
     if (!forceRefresh) {
         const cached = getAptCache();
         if (cached) {
-            renderApartments(cached.listings, cached);
+            // Filter Brooklyn on cached data too
+            currentListings = (cached.listings || []).filter(isBrooklyn);
+            currentMeta = cached;
+            applySortAndFilter();
             return;
         }
     }
@@ -508,14 +627,21 @@ async function fetchApartments(forceRefresh) {
         const data = await resp.json();
         if (data.error) throw new Error(data.error);
 
+        // Filter out non-Brooklyn listings (RentCast sometimes returns Manhattan)
+        data.listings = (data.listings || []).filter(isBrooklyn);
+
         setAptCache(data);
-        renderApartments(data.listings, { timestamp: Date.now(), fromCache: false });
+        currentListings = data.listings;
+        currentMeta = { timestamp: Date.now(), fromCache: false };
+        applySortAndFilter();
     } catch (err) {
         console.error('[AptFinder]', err);
         // Try to show cached data even if stale
         const stale = getAptCache();
         if (stale) {
-            renderApartments(stale.listings, stale);
+            currentListings = (stale.listings || []).filter(isBrooklyn);
+            currentMeta = stale;
+            applySortAndFilter();
         } else {
             container.innerHTML = `
                 <div class="error-state">
